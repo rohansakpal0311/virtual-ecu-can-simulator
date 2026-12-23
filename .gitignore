@@ -1,0 +1,7 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+vehicle_data.json
+vehicle_data.json.tmp
+can_messages.csv
