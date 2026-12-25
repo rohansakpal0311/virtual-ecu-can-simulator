@@ -8,6 +8,8 @@ class BrakingECU:
 
     def __init__(self, bus):
         self.bus = bus
+        self.running = True
+        self.fault_mode = None
 
     def generate_brake_data(self):
 
@@ -17,6 +19,11 @@ class BrakingECU:
             brake_pressure = random.randint(20, 100)
         else:
             brake_pressure = 0
+
+        # Inject abnormal brake pressure
+        if self.fault_mode == "HIGH_BRAKE_PRESSURE":
+            brake_status = 1
+            brake_pressure = 120
 
         data = [
             brake_status,
@@ -37,8 +44,31 @@ class BrakingECU:
             f"Pressure: {brake_pressure}%"
         )
 
+    def inject_fault(self, fault_type):
+
+        self.fault_mode = fault_type
+        print(f"BRAKING ECU FAULT INJECTED: {fault_type}")
+
+    def clear_fault(self):
+
+        self.fault_mode = None
+        print("BRAKING ECU FAULT CLEARED")
+
+    def stop(self):
+
+        self.running = False
+        print("BRAKING ECU FAILURE SIMULATED")
+
+    def restart(self):
+
+        self.running = True
+        print("BRAKING ECU RESTARTED")
+
     def run(self):
 
         while True:
-            self.generate_brake_data()
+
+            if self.running:
+                self.generate_brake_data()
+
             time.sleep(2)

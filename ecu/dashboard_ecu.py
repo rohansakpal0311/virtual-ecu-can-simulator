@@ -28,10 +28,18 @@ class DashboardECU:
 
             current_time = time.time()
 
+            # Engine ECU Messages
             if can_id == 0x100:
 
                 rpm = data[0] | (data[1] << 8)
                 temperature = data[2]
+
+                # Detect abnormal engine sensor values
+                if rpm > 6500:
+                    print("WARNING: HIGH ENGINE RPM DETECTED!")
+
+                if temperature > 120:
+                    print("WARNING: HIGH ENGINE TEMPERATURE DETECTED!")
 
                 update_vehicle_data({
                     "rpm": rpm,
@@ -50,10 +58,15 @@ class DashboardECU:
                     f"Temperature: {temperature}°C"
                 )
 
+            # Braking ECU Messages
             elif can_id == 0x200:
 
                 brake_status = data[0]
                 brake_pressure = data[1]
+
+                # Detect abnormal brake pressure
+                if brake_pressure > 100:
+                    print("WARNING: HIGH BRAKE PRESSURE DETECTED!")
 
                 update_vehicle_data({
                     "brake_status": brake_status,
